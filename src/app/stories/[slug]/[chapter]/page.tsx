@@ -15,11 +15,31 @@ export async function generateMetadata({
   const chapters = await getPublishedChapters(story.id);
   const current = chapters.find((item) => item.chapter_number === Number(chapter));
   if (!current) return {};
+  const description = `Read Chapter ${current.chapter_number}: ${current.title} from ${story.title}.`;
+  const image = story.cover_image_url
+    ? [{ url: story.cover_image_url, alt: story.title }]
+    : undefined;
+  const url = `/stories/${story.slug}/${current.chapter_number}`;
+
   return {
     title: `${story.title} - Chapter ${current.chapter_number}: ${current.title}`,
-    description: `Read Chapter ${current.chapter_number}, ${current.title}, from ${story.title}.`,
+    description,
     alternates: {
-      canonical: `/stories/${story.slug}/${current.chapter_number}`,
+      canonical: url,
+    },
+    openGraph: {
+      type: "article",
+      siteName: "ChillNFreeStory",
+      title: story.title,
+      description,
+      url,
+      images: image,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title: story.title,
+      description,
+      images: story.cover_image_url ? [story.cover_image_url] : undefined,
     },
   };
 }
