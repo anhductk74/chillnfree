@@ -1,34 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { FormEvent, useState } from "react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { useState } from "react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { Container } from "./Container";
 
 const navigation = [
   { label: "Home", href: "/" },
   { label: "Discover", href: "/discover" },
-  { label: "Categories", href: "/categories" },
-  { label: "Latest Updates", href: "/discover?sort=latest" },
 ];
 
 export function Header() {
-  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
 
   function toggleTheme() {
     const next = !document.documentElement.classList.contains("dark");
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("theme", next ? "dark" : "light");
-  }
-
-  function submitSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = query.trim();
-    if (value) router.push(`/search?q=${encodeURIComponent(value)}`);
   }
 
   return (
@@ -55,37 +43,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
-          {searchOpen ? (
-            <form onSubmit={submitSearch} className="hidden sm:flex">
-              <label className="sr-only" htmlFor="header-search">
-                Search stories
-              </label>
-              <input
-                id="header-search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search stories"
-                className="h-10 w-44 rounded-l-md border border-border bg-background px-3 text-sm outline-none focus:border-accent lg:w-56"
-              />
-              <button
-                type="submit"
-                className="h-10 rounded-r-md border border-l-0 border-border px-3 text-muted hover:text-foreground"
-                aria-label="Submit search"
-              >
-                <Search size={18} aria-hidden="true" />
-              </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              className="grid h-10 w-10 place-items-center rounded-md text-muted hover:bg-background-secondary hover:text-foreground"
-              aria-label="Open search"
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search size={19} aria-hidden="true" />
-            </button>
-          )}
-
           <button
             type="button"
             onClick={toggleTheme}

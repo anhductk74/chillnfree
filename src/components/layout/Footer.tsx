@@ -10,7 +10,7 @@ export function Footer() {
             ChillN<span className="text-accent">Free</span>Story
           </Link>
           <p className="mt-3 max-w-md text-sm leading-6 text-muted">
-            Relax Your Mind, Enjoy Every Story.
+            Discover serialized fiction and read one chapter at a time.
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted" aria-label="Footer navigation">

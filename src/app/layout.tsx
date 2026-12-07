@@ -17,12 +17,32 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.chillnfree.blog",
+  ),
   title: {
-    default: "ChillNFreeStory",
+    default: "ChillNFreeStory | Read Serialized Fiction Online",
     template: "%s | ChillNFreeStory",
   },
   description:
-    "Relax Your Mind, Enjoy Every Story. Discover and read captivating stories at ChillNFreeStory.",
+    "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+  alternates: {
+    canonical: "/",
+  },
+  applicationName: "ChillNFreeStory",
+  openGraph: {
+    type: "website",
+    siteName: "ChillNFreeStory",
+    title: "ChillNFreeStory | Read Serialized Fiction Online",
+    description:
+      "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+  },
+  twitter: {
+    card: "summary",
+    title: "ChillNFreeStory | Read Serialized Fiction Online",
+    description:
+      "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

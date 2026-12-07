@@ -18,6 +18,9 @@ export async function generateMetadata({
   return {
     title: `${story.title} - Chapter ${current.chapter_number}: ${current.title}`,
     description: `Read Chapter ${current.chapter_number}, ${current.title}, from ${story.title}.`,
+    alternates: {
+      canonical: `/stories/${story.slug}/${current.chapter_number}`,
+    },
   };
 }
 

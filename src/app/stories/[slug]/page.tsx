@@ -16,6 +16,15 @@ export async function generateMetadata({
   return {
     title: story.title,
     description: story.description,
+    alternates: {
+      canonical: `/stories/${story.slug}`,
+    },
+    openGraph: {
+      type: "article",
+      title: story.title,
+      description: story.description,
+      images: story.cover_image_url ? [story.cover_image_url] : undefined,
+    },
   };
 }
 
@@ -40,7 +49,9 @@ export default async function StoryPage({
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">Story</p>
           <h1 className="mt-3 font-heading text-4xl font-semibold md:text-5xl">{story.title}</h1>
-          <p className="mt-3 text-sm text-muted">By {story.author_name}</p>
+          {story.author_name.trim() && (
+            <p className="mt-3 text-sm text-muted">By {story.author_name}</p>
+          )}
           <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{story.description}</p>
           {firstChapter && (
             <Link
