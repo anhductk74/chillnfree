@@ -17,6 +17,7 @@ export type Chapter = {
   story_id: string;
   chapter_number: number;
   title: string;
+  slug: string;
   content: string;
   status: "published" | "draft";
   published_at: string | null;

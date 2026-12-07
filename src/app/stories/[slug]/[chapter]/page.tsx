@@ -19,10 +19,11 @@ export async function generateMetadata({
   const image = story.cover_image_url
     ? [{ url: story.cover_image_url, alt: story.title }]
     : undefined;
-  const url = `/stories/${story.slug}/${current.chapter_number}`;
+  const url = `/stories/${current.slug}`;
+  const title = current.title;
 
   return {
-    title: `${story.title} - Chapter ${current.chapter_number}: ${current.title}`,
+    title,
     description,
     alternates: {
       canonical: url,
@@ -30,14 +31,14 @@ export async function generateMetadata({
     openGraph: {
       type: "article",
       siteName: "ChillNFreeStory",
-      title: story.title,
+      title,
       description,
       url,
       images: image,
     },
     twitter: {
       card: image ? "summary_large_image" : "summary",
-      title: story.title,
+      title,
       description,
       images: story.cover_image_url ? [story.cover_image_url] : undefined,
     },

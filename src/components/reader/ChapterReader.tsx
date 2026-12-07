@@ -91,7 +91,7 @@ export function ChapterReader({
 
         <nav className="mt-12 grid grid-cols-2 gap-3 border-t border-border pt-6" aria-label="Chapter navigation">
           {previousChapter ? (
-            <Link href={`/stories/${story.slug}/${previousChapter.chapter_number}`} className="rounded-md border border-border px-4 py-3 text-sm font-semibold">
+            <Link href={`/stories/${previousChapter.slug}`} className="rounded-md border border-border px-4 py-3 text-sm font-semibold">
               ← Previous
             </Link>
           ) : (
@@ -100,7 +100,7 @@ export function ChapterReader({
             </Link>
           )}
           {nextChapter ? (
-            <Link href={`/stories/${story.slug}/${nextChapter.chapter_number}`} className="rounded-md bg-primary px-4 py-3 text-right text-sm font-semibold text-white">
+            <Link href={`/stories/${nextChapter.slug}`} className="rounded-md bg-primary px-4 py-3 text-right text-sm font-semibold text-white">
               Next →
             </Link>
           ) : (

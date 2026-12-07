@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
-import { getPublishedChapters, getStoryBySlug } from "@/lib/supabase/data";
+import { ChapterReader } from "@/components/reader/ChapterReader";
+import {
+  findPublishedStoryBySlug,
+  getPublishedChapterBySlug,
+  getPublishedChapters,
+  getPublishedStoryById,
+} from "@/lib/supabase/data";
 
 export const instant = false;
 
@@ -12,18 +19,54 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const story = await getStoryBySlug(slug);
+  const story = await findPublishedStoryBySlug(slug);
+  if (story) {
+    return {
+      title: story.title,
+      description: story.description,
+      alternates: {
+        canonical: `/stories/${story.slug}`,
+      },
+      openGraph: {
+        type: "article",
+        title: story.title,
+        description: story.description,
+        images: story.cover_image_url ? [story.cover_image_url] : undefined,
+      },
+    };
+  }
+
+  const chapter = await getPublishedChapterBySlug(slug);
+  if (!chapter) return {};
+  const chapterStory = await getPublishedStoryById(chapter.story_id);
+  if (!chapterStory) return {};
+  const title = chapter.title;
+  const description = `Read Part ${chapter.chapter_number}: ${chapter.title} from ${chapterStory.title}.`;
+  const image = chapterStory.cover_image_url
+    ? [{ url: chapterStory.cover_image_url, alt: chapterStory.title }]
+    : undefined;
+
   return {
-    title: story.title,
-    description: story.description,
+    title,
+    description,
     alternates: {
-      canonical: `/stories/${story.slug}`,
+      canonical: `/stories/${chapter.slug}`,
     },
     openGraph: {
       type: "article",
-      title: story.title,
-      description: story.description,
-      images: story.cover_image_url ? [story.cover_image_url] : undefined,
+      siteName: "ChillNFreeStory",
+      title,
+      description,
+      url: `/stories/${chapter.slug}`,
+      images: image,
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description,
+      images: chapterStory.cover_image_url
+        ? [chapterStory.cover_image_url]
+        : undefined,
     },
   };
 }
@@ -34,7 +77,26 @@ export default async function StoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const story = await getStoryBySlug(slug);
+  const story = await findPublishedStoryBySlug(slug);
+  if (!story) {
+    const chapter = await getPublishedChapterBySlug(slug);
+    if (!chapter) notFound();
+    const chapterStory = await getPublishedStoryById(chapter.story_id);
+    if (!chapterStory) notFound();
+    const chapters = await getPublishedChapters(chapterStory.id);
+    const index = chapters.findIndex((item) => item.id === chapter.id);
+    if (index === -1) notFound();
+
+    return (
+      <ChapterReader
+        story={chapterStory}
+        chapter={chapters[index]}
+        previousChapter={chapters[index - 1] ?? null}
+        nextChapter={chapters[index + 1] ?? null}
+      />
+    );
+  }
+
   const chapters = await getPublishedChapters(story.id);
   const firstChapter = chapters[0];
 
@@ -55,7 +117,7 @@ export default async function StoryPage({
           <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{story.description}</p>
           {firstChapter && (
             <Link
-              href={`/stories/${story.slug}/${firstChapter.chapter_number}`}
+              href={`/stories/${firstChapter.slug}`}
               className="mt-7 inline-flex h-12 items-center rounded-md bg-primary px-6 font-semibold text-white hover:opacity-90"
             >
               Start Reading
@@ -73,7 +135,7 @@ export default async function StoryPage({
             {chapters.map((chapter) => (
               <li key={chapter.id}>
                 <Link
-                  href={`/stories/${story.slug}/${chapter.chapter_number}`}
+                  href={`/stories/${chapter.slug}`}
                   className="flex items-center justify-between gap-4 py-5 hover:text-accent"
                 >
                   <span>

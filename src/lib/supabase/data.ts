@@ -31,6 +31,14 @@ export async function getPublishedStories(limit = 20): Promise<Story[]> {
 }
 
 export async function getStoryBySlug(slug: string): Promise<Story> {
+  const story = await findPublishedStoryBySlug(slug);
+  if (!story) notFound();
+  return story;
+}
+
+export async function findPublishedStoryBySlug(
+  slug: string,
+): Promise<Story | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("stories")
@@ -40,11 +48,43 @@ export async function getStoryBySlug(slug: string): Promise<Story> {
     .maybeSingle();
 
   if (error) throw error;
-  if (!data) notFound();
+  if (!data) return null;
   return {
     ...data,
     cover_image_url: publicStoryCoverUrl(supabase, data.cover_image_url),
   } as Story;
+}
+
+export async function getPublishedStoryById(id: string): Promise<Story | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("stories")
+    .select("*")
+    .eq("id", id)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    ...data,
+    cover_image_url: publicStoryCoverUrl(supabase, data.cover_image_url),
+  } as Story;
+}
+
+export async function getPublishedChapterBySlug(
+  slug: string,
+): Promise<Chapter | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("chapters")
+    .select("id, story_id, chapter_number, title, slug, content, status, published_at")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as Chapter | null) ?? null;
 }
 
 export async function getPublishedChapters(
@@ -53,7 +93,7 @@ export async function getPublishedChapters(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("chapters")
-    .select("id, story_id, chapter_number, title, content, status, published_at")
+    .select("id, story_id, chapter_number, title, slug, content, status, published_at")
     .eq("story_id", storyId)
     .eq("status", "published")
     .order("chapter_number", { ascending: true });
