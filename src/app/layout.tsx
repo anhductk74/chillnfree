@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { createElement, Suspense } from "react";
 import { Geist, Playfair_Display } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -55,6 +55,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           async
+          custom-element="amp-auto-ads"
+          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"
+        />
+        <script
+          async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7463046148194445"
           crossOrigin="anonymous"
         />
@@ -66,6 +71,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
+        {createElement("amp-auto-ads", {
+          type: "adsense",
+          "data-ad-client": "ca-pub-7463046148194445",
+        })}
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>
