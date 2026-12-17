@@ -21,4 +21,5 @@ export type Chapter = {
   content: string;
   status: "published" | "draft";
   published_at: string | null;
+  updated_at?: string | null;
 };

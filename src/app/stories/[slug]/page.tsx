@@ -23,7 +23,9 @@ export async function generateMetadata({
   if (story) {
     return {
       title: story.title,
-      description: story.description,
+      description: story.description?.trim()
+        ? story.description
+        : `Read ${story.title} chapter by chapter on ChillNFreeStory.`,
       alternates: {
         canonical: `/stories/${story.slug}`,
       },
@@ -93,6 +95,7 @@ export default async function StoryPage({
         chapter={chapters[index]}
         previousChapter={chapters[index - 1] ?? null}
         nextChapter={chapters[index + 1] ?? null}
+        totalChapterCount={chapters.length}
       />
     );
   }
@@ -102,6 +105,22 @@ export default async function StoryPage({
 
   return (
     <Container className="py-10 md:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CreativeWork",
+          name: story.title,
+          description: story.description?.trim() || undefined,
+          url: `/stories/${story.slug}`,
+          image: story.cover_image_url || undefined,
+          author: story.author_name?.trim()
+            ? { "@type": "Person", name: story.author_name }
+            : undefined,
+          datePublished: story.published_at || undefined,
+          dateModified: story.updated_at || undefined,
+        }).replace(/</g, "\\u003c") }}
+      />
       <div className="grid gap-8 md:grid-cols-[220px_1fr] lg:grid-cols-[260px_1fr]">
         {story.cover_image_url && (
           <div className="relative aspect-[2/3] overflow-hidden rounded-lg border border-border">
@@ -114,7 +133,13 @@ export default async function StoryPage({
           {story.author_name.trim() && (
             <p className="mt-3 text-sm text-muted">By {story.author_name}</p>
           )}
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{story.description}</p>
+          {story.description?.trim() ? (
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">{story.description}</p>
+          ) : (
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-muted">
+              Browse the chapters below to begin reading {story.title}.
+            </p>
+          )}
           {firstChapter && (
             <Link
               href={`/stories/${firstChapter.slug}`}

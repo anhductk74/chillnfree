@@ -10,6 +10,7 @@ type Props = {
   chapter: Chapter;
   previousChapter: Chapter | null;
   nextChapter: Chapter | null;
+  totalChapterCount?: number;
 };
 
 export function ChapterReader({
@@ -17,6 +18,7 @@ export function ChapterReader({
   chapter,
   previousChapter,
   nextChapter,
+  totalChapterCount,
 }: Props) {
   const [fontSize, setFontSize] = useState(19);
   const [progress, setProgress] = useState(0);
@@ -81,6 +83,7 @@ export function ChapterReader({
       <div className="mx-auto max-w-[720px] px-5 py-10 sm:px-8 md:py-14">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-accent">
           Chapter {chapter.chapter_number}
+          {totalChapterCount ? ` of ${totalChapterCount}` : ""}
         </p>
         <h1 className="mt-3 font-heading text-3xl font-semibold md:text-4xl">{chapter.title}</h1>
         <div

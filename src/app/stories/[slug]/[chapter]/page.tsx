@@ -67,6 +67,7 @@ export default async function ChapterPage({
       chapter={chapters[index]}
       previousChapter={chapters[index - 1] ?? null}
       nextChapter={chapters[index + 1] ?? null}
+      totalChapterCount={chapters.length}
     />
   );
 }

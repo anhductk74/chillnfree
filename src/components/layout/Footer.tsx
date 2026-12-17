@@ -18,6 +18,7 @@ export function Footer() {
           <Link href="/contact" className="hover:text-foreground">Contact</Link>
           <Link href="/privacy-policy" className="hover:text-foreground">Privacy Policy</Link>
           <Link href="/terms-of-service" className="hover:text-foreground">Terms of Service</Link>
+          <Link href="/copyright" className="hover:text-foreground">Copyright</Link>
         </nav>
         <p className="text-xs text-muted md:col-span-2">
           © ChillNFreeStory. All rights reserved.

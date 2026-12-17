@@ -22,8 +22,9 @@ export default function Home() {
               Find your next favorite story
             </h1>
             <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">
-              Browse serialized fiction, meet memorable characters, and follow
-              each story one chapter at a time.
+              ChillNFreeStory is a free reading platform for published English-language
+              fiction. Explore available stories and follow each chapter in order,
+              without a subscription or sign-in.
             </p>
             <Link
               href="/discover"
@@ -39,6 +40,29 @@ export default function Home() {
       <Suspense fallback={<FeaturedStoriesFallback />}>
         <FeaturedStories />
       </Suspense>
+
+      <section className="border-t border-border py-14">
+        <Container className="grid gap-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent">
+              About ChillNFreeStory
+            </p>
+            <h2 className="mt-2 font-heading text-3xl font-semibold">
+              Read freely, follow at your pace
+            </h2>
+            <p className="mt-4 max-w-2xl leading-7 text-muted">
+              Discover serialized stories, open a chapter directly, and continue
+              through the library as new published chapters become available.
+            </p>
+          </div>
+          <Link
+            href="/about"
+            className="inline-flex h-12 items-center justify-center rounded-md border border-border px-6 font-semibold hover:border-accent hover:text-accent"
+          >
+            Learn about us
+          </Link>
+        </Container>
+      </section>
     </>
   );
 }

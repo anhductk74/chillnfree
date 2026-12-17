@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Contact",
   description:
     "Find contact and content-correction information for ChillNFreeStory.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

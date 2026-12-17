@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "About",
   description:
     "Learn about ChillNFreeStory, a place to discover and read serialized fiction.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

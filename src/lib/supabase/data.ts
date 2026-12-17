@@ -101,3 +101,22 @@ export async function getPublishedChapters(
   if (error) throw error;
   return (data ?? []) as Chapter[];
 }
+
+export async function getAllPublishedChapters(limit = 1000): Promise<Chapter[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("chapters")
+    .select("id, story_id, chapter_number, title, slug, content, status, published_at, updated_at")
+    .eq("status", "published")
+    .not("slug", "is", null)
+    .order("chapter_number", { ascending: true })
+    .limit(limit);
+
+  if (error) throw error;
+  return (data ?? []).filter((chapter) =>
+    typeof chapter.slug === "string" &&
+    chapter.slug.trim().length > 0 &&
+    typeof chapter.content === "string" &&
+    chapter.content.replace(/<[^>]*>/g, "").trim().length > 0,
+  ) as Chapter[];
+}
