@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ChapterReader } from "@/components/reader/ChapterReader";
 import {
-  getPublishedChapters,
+  getPublishedChapterById,
+  getPublishedChapterSummaries,
   getRelatedPublishedStories,
   getStoryBySlug,
 } from "@/lib/supabase/data";
@@ -16,8 +17,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug, chapter } = await params;
   const story = await getStoryBySlug(slug);
-  const chapters = await getPublishedChapters(story.id);
-  const current = chapters.find((item) => item.chapter_number === Number(chapter));
+  const chapters = await getPublishedChapterSummaries(story.id);
+  const current = chapters.find(
+    (item) => item.chapter_number === Number(chapter),
+  );
   if (!current) return {};
   const description = `Read Chapter ${current.chapter_number}: ${current.title} from ${story.title}.`;
   const image = story.cover_image_url
@@ -58,7 +61,7 @@ export default async function ChapterPage({
 }) {
   const { slug, chapter } = await params;
   const story = await getStoryBySlug(slug);
-  const chapters = await getPublishedChapters(story.id);
+  const chapters = await getPublishedChapterSummaries(story.id);
   const chapterNumber = Number(chapter);
   if (!Number.isInteger(chapterNumber)) notFound();
 
@@ -67,17 +70,21 @@ export default async function ChapterPage({
   );
   if (index === -1) notFound();
 
-  const current = chapters[index];
-  if (current.slug?.trim()) {
-    permanentRedirect(`/stories/${current.slug}`);
+  const summary = chapters[index];
+  if (summary.slug?.trim()) {
+    permanentRedirect(`/stories/${summary.slug}`);
   }
 
-  const relatedStories = await getRelatedPublishedStories(story.id, 3);
+  const [fullChapter, relatedStories] = await Promise.all([
+    getPublishedChapterById(summary.id),
+    getRelatedPublishedStories(story.id, 3),
+  ]);
+  if (!fullChapter) notFound();
 
   return (
     <ChapterReader
       story={story}
-      chapter={current}
+      chapter={fullChapter}
       previousChapter={chapters[index - 1] ?? null}
       nextChapter={chapters[index + 1] ?? null}
       totalChapterCount={chapters.length}

@@ -2,21 +2,17 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, Calendar, ChevronRight, Clock } from "lucide-react";
+import { BookOpen, Calendar, ChevronRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { ChapterReader } from "@/components/reader/ChapterReader";
 import {
-  findPublishedStoryBySlug,
-  getPublishedChapterBySlug,
-  getPublishedChapters,
-  getPublishedStoryById,
   getRelatedPublishedStories,
+  resolveStoryOrChapterBySlug,
 } from "@/lib/supabase/data";
 import {
   absoluteUrl,
   buildExcerpt,
   countWords,
-  estimateReadingMinutes,
   formatDisplayDate,
   SITE_NAME,
   stripHtml,
@@ -30,9 +26,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const story = await findPublishedStoryBySlug(slug);
-  if (story) {
-    const chapters = await getPublishedChapters(story.id);
+  const resolved = await resolveStoryOrChapterBySlug(slug);
+  if (!resolved) return {};
+
+  if (resolved.kind === "story") {
+    const { story, chapters } = resolved;
     const description = story.description?.trim()
       ? buildExcerpt(story.description, 160)
       : `Read ${story.title} chapter by chapter on ${SITE_NAME}.`;
@@ -62,11 +60,7 @@ export async function generateMetadata({
     };
   }
 
-  const chapter = await getPublishedChapterBySlug(slug);
-  if (!chapter) return {};
-  const chapterStory = await getPublishedStoryById(chapter.story_id);
-  if (!chapterStory) return {};
-
+  const { story: chapterStory, chapter } = resolved;
   const title = `${chapter.title} — ${chapterStory.title}`;
   const excerpt = buildExcerpt(stripHtml(chapter.content), 155);
   const description = excerpt
@@ -107,21 +101,17 @@ export default async function StoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const story = await findPublishedStoryBySlug(slug);
+  const resolved = await resolveStoryOrChapterBySlug(slug);
+  if (!resolved) notFound();
 
-  if (!story) {
-    const chapter = await getPublishedChapterBySlug(slug);
-    if (!chapter) notFound();
-    const chapterStory = await getPublishedStoryById(chapter.story_id);
-    if (!chapterStory) notFound();
-    const [chapters, relatedStories] = await Promise.all([
-      getPublishedChapters(chapterStory.id),
-      getRelatedPublishedStories(chapterStory.id, 3),
-    ]);
-    const index = chapters.findIndex((item) => item.id === chapter.id);
-    if (index === -1) notFound();
-
-    const currentChapter = chapters[index];
+  if (resolved.kind === "chapter") {
+    const {
+      story: chapterStory,
+      chapter: currentChapter,
+      chapters,
+      index,
+    } = resolved;
+    const relatedStories = await getRelatedPublishedStories(chapterStory.id, 3);
     const wordCount = countWords(currentChapter.content);
 
     const chapterJsonLd = {
@@ -205,18 +195,11 @@ export default async function StoryPage({
     );
   }
 
-  const [chapters, relatedStories] = await Promise.all([
-    getPublishedChapters(story.id),
-    getRelatedPublishedStories(story.id, 4),
-  ]);
+  const { story, chapters } = resolved;
+  const relatedStories = await getRelatedPublishedStories(story.id, 4);
 
   const firstChapter = chapters[0];
   const latestChapter = chapters[chapters.length - 1];
-  const totalWords = chapters.reduce(
-    (sum, chapter) => sum + countWords(chapter.content),
-    0,
-  );
-  const totalMinutes = estimateReadingMinutes(totalWords);
   const updatedDateLabel = formatDisplayDate(
     latestChapter?.updated_at ??
       latestChapter?.published_at ??
@@ -303,6 +286,7 @@ export default async function StoryPage({
               alt={`Cover for ${story.title}`}
               fill
               sizes="260px"
+              priority
               className="object-cover"
             />
           </div>
@@ -316,7 +300,10 @@ export default async function StoryPage({
           </h1>
           {story.author_name.trim() && (
             <p className="mt-3 text-sm text-muted">
-              By <span className="font-medium text-foreground">{story.author_name}</span>
+              By{" "}
+              <span className="font-medium text-foreground">
+                {story.author_name}
+              </span>
             </p>
           )}
 
@@ -325,12 +312,6 @@ export default async function StoryPage({
               <BookOpen size={14} aria-hidden="true" />
               {chapters.length} {chapters.length === 1 ? "chapter" : "chapters"}
             </span>
-            {totalMinutes > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock size={14} aria-hidden="true" />~{totalMinutes} min total
-                read ({totalWords.toLocaleString("en-US")} words)
-              </span>
-            )}
             {updatedDateLabel && (
               <span className="inline-flex items-center gap-1.5">
                 <Calendar size={14} aria-hidden="true" />
@@ -383,7 +364,10 @@ export default async function StoryPage({
         {chapters.length === 0 ? (
           <p className="mt-5 rounded-lg border border-border bg-background-secondary px-5 py-8 text-muted">
             No published chapters are available yet. Please check back soon or{" "}
-            <Link href="/discover" className="underline underline-offset-4 hover:text-foreground">
+            <Link
+              href="/discover"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
               explore other stories
             </Link>
             .
@@ -391,8 +375,6 @@ export default async function StoryPage({
         ) : (
           <ol className="mt-5 divide-y divide-border border-y border-border">
             {chapters.map((chapter) => {
-              const chapterWords = countWords(chapter.content);
-              const chapterMinutes = estimateReadingMinutes(chapterWords);
               const chapterDate = formatDisplayDate(chapter.published_at);
               return (
                 <li key={chapter.id}>
@@ -407,12 +389,11 @@ export default async function StoryPage({
                       <span className="mt-1 block font-heading text-xl">
                         {chapter.title}
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                        {chapterMinutes > 0 && (
-                          <span>{chapterMinutes} min read</span>
-                        )}
-                        {chapterDate && <span>{chapterDate}</span>}
-                      </span>
+                      {chapterDate && (
+                        <span className="mt-1 block text-xs text-muted">
+                          {chapterDate}
+                        </span>
+                      )}
                     </span>
                     <span aria-hidden="true" className="shrink-0">
                       →

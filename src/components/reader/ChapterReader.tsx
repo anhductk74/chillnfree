@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ChevronRight, Clock, FileText } from "lucide-react";
-import type { Chapter, Story } from "@/lib/types";
+import type { Chapter, ChapterSummary, Story } from "@/lib/types";
 import {
   countWords,
   estimateReadingMinutes,
@@ -14,8 +14,8 @@ import {
 type Props = {
   story: Story;
   chapter: Chapter;
-  previousChapter: Chapter | null;
-  nextChapter: Chapter | null;
+  previousChapter: ChapterSummary | null;
+  nextChapter: ChapterSummary | null;
   totalChapterCount?: number;
   relatedStories?: Story[];
 };

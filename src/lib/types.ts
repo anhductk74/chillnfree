@@ -23,3 +23,5 @@ export type Chapter = {
   published_at: string | null;
   updated_at?: string | null;
 };
+
+export type ChapterSummary = Omit<Chapter, "content">;
