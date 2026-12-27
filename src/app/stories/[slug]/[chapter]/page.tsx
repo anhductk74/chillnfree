@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ChapterReader } from "@/components/reader/ChapterReader";
-import { getPublishedChapters, getStoryBySlug } from "@/lib/supabase/data";
+import {
+  getPublishedChapters,
+  getRelatedPublishedStories,
+  getStoryBySlug,
+} from "@/lib/supabase/data";
 
 export const instant = false;
 
@@ -19,7 +23,9 @@ export async function generateMetadata({
   const image = story.cover_image_url
     ? [{ url: story.cover_image_url, alt: story.title }]
     : undefined;
-  const url = `/stories/${current.slug}`;
+  const url = current.slug?.trim()
+    ? `/stories/${current.slug}`
+    : `/stories/${story.slug}/${current.chapter_number}`;
   const title = current.title;
 
   return {
@@ -61,13 +67,21 @@ export default async function ChapterPage({
   );
   if (index === -1) notFound();
 
+  const current = chapters[index];
+  if (current.slug?.trim()) {
+    permanentRedirect(`/stories/${current.slug}`);
+  }
+
+  const relatedStories = await getRelatedPublishedStories(story.id, 3);
+
   return (
     <ChapterReader
       story={story}
-      chapter={chapters[index]}
+      chapter={current}
       previousChapter={chapters[index - 1] ?? null}
       nextChapter={chapters[index + 1] ?? null}
       totalChapterCount={chapters.length}
+      relatedStories={relatedStories}
     />
   );
 }

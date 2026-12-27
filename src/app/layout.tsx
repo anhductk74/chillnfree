@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
-import { createElement, Suspense } from "react";
+import { Suspense } from "react";
 import { Geist, Playfair_Display } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import {
+  absoluteUrl,
+  CONTACT_EMAIL,
+  getSiteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,35 +24,54 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.chillnfree.blog",
-  ),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "ChillNFreeStory | Read Serialized Fiction Online",
-    template: "%s | ChillNFreeStory",
+    default: `${SITE_NAME} | Read Serialized Fiction Online`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
-  applicationName: "ChillNFreeStory",
+  robots: {
+    index: true,
+    follow: true,
+  },
+  applicationName: SITE_NAME,
   openGraph: {
     type: "website",
-    siteName: "ChillNFreeStory",
-    title: "ChillNFreeStory | Read Serialized Fiction Online",
-    description:
-      "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} | Read Serialized Fiction Online`,
+    description: SITE_DESCRIPTION,
+    url: "/",
   },
   twitter: {
     card: "summary",
-    title: "ChillNFreeStory | Read Serialized Fiction Online",
-    description:
-      "Discover serialized fiction, explore story collections, and read chapters at ChillNFreeStory.",
+    title: `${SITE_NAME} | Read Serialized Fiction Online`,
+    description: SITE_DESCRIPTION,
   },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const siteJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: SITE_NAME,
+        url: absoluteUrl("/"),
+        email: CONTACT_EMAIL,
+      },
+      {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: absoluteUrl("/"),
+        description: SITE_DESCRIPTION,
+        inLanguage: "en",
+      },
+    ],
+  };
+
   return (
     <html
       lang="en"
@@ -53,11 +79,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script
-          async
-          custom-element="amp-auto-ads"
-          src="https://cdn.ampproject.org/v0/amp-auto-ads-0.1.js"
-        />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7463046148194445"
@@ -71,10 +92,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        {createElement("amp-auto-ads", {
-          type: "adsense",
-          "data-ad-client": "ca-pub-7463046148194445",
-        })}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(siteJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

@@ -8,6 +8,8 @@ import { Container } from "./Container";
 const navigation = [
   { label: "Home", href: "/" },
   { label: "Discover", href: "/discover" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Header() {
